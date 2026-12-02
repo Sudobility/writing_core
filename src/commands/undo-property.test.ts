@@ -249,6 +249,64 @@ const PARAMS: Record<string, (d: RandomDoc, r: () => number) => unknown | null> 
   'smartType.alphabetize': () => ({ list: 'transitions' }),
   'smartType.rebuild': () => ({}),
   'smartType.cleanup': (d) => (d.listKeys.length >= 2 ? { list: 'transitions', merges: [{ from: [d.listKeys[1]], into: d.listKeys[0] }] } : null),
+  // Beats / shots. These collections start empty in a random document, so the generators that need an
+  // existing beat/shot/link pre-create one via `pre()` and read its id back from the Y.Doc.
+  'beat.create': () => ({ title: 'New beat', body: 'Something happens.' }),
+  'beat.update': (d) => {
+    pre(d, 'beat.create', { title: 'Seed beat' });
+    const id = [...d.doc.getMap('beats').keys()][0];
+    return id ? { beat: id, patch: { title: 'Updated', color: '#123456' } } : null;
+  },
+  'beat.delete': (d) => {
+    pre(d, 'beat.create', { title: 'Seed beat' });
+    const id = [...d.doc.getMap('beats').keys()][0];
+    return id ? { beat: id } : null;
+  },
+  'beat.reorder': (d) => {
+    pre(d, 'beat.create', { title: 'a' });
+    pre(d, 'beat.create', { title: 'b' });
+    const ids = [...d.doc.getMap('beats').keys()];
+    return ids.length >= 2 ? { beat: ids[0], to: { after: ids[1] } } : null;
+  },
+  'beat.link': (d) => {
+    pre(d, 'beat.create', { title: 'a' });
+    pre(d, 'beat.create', { title: 'b' });
+    const ids = [...d.doc.getMap('beats').keys()];
+    return ids.length >= 2 ? { from: ids[0], to: ids[1] } : null;
+  },
+  'beat.unlink': (d) => {
+    pre(d, 'beat.create', { title: 'a' });
+    pre(d, 'beat.create', { title: 'b' });
+    const ids = [...d.doc.getMap('beats').keys()];
+    if (ids.length < 2) return null;
+    pre(d, 'beat.link', { from: ids[0], to: ids[1] });
+    const lnk = [...d.doc.getMap('beatLinks').keys()][0];
+    return lnk ? { link: lnk } : null;
+  },
+  'scene.setBeat': (d) => {
+    pre(d, 'beat.create', { title: 'a' });
+    const beatId = [...d.doc.getMap('beats').keys()][0];
+    const scene = d.model.scenes()[0];
+    return beatId && scene ? { scene: scene.id, beatId } : null;
+  },
+  'shot.create': (d) => {
+    const scene = d.model.scenes()[0];
+    return scene ? { sceneId: scene.id, label: '1', description: 'A wide shot.' } : null;
+  },
+  'shot.update': (d) => {
+    const scene = d.model.scenes()[0];
+    if (!scene) return null;
+    pre(d, 'shot.create', { sceneId: scene.id });
+    const id = [...d.doc.getMap('shots').keys()][0];
+    return id ? { shot: id, patch: { label: 'CU', description: 'Close up.' } } : null;
+  },
+  'shot.delete': (d) => {
+    const scene = d.model.scenes()[0];
+    if (!scene) return null;
+    pre(d, 'shot.create', { sceneId: scene.id });
+    const id = [...d.doc.getMap('shots').keys()][0];
+    return id ? { shot: id } : null;
+  },
 };
 
 describe('spec 08 §7: every mutating command undoes and redoes byte-identically', () => {

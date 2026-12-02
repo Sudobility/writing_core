@@ -91,7 +91,7 @@ function isLayoutRelevant(change: ModelChange): boolean {
     case 'settings': return change.what === 'watermark';
     case 'entities': return true; // conservative: a character rename can change speaker keys (§31.1's own carve-out); cheap either way since a no-op relayout still just diffs to nothing
     case 'writers': return true; // §26 `simple` change bars read a writer's `color` by uid — a renamed/recoloured writer must relayout
-    case 'tags': case 'notes': case 'folders': case 'beats': case 'shots':
+    case 'tags': case 'notes': case 'folders': case 'beats': case 'beatLinks': case 'shots':
     case 'smartType': case 'bin': case 'bookmarks': case 'macros':
       return false; // no thin-cut field these can change (GlyphRun.annotations is not populated — output.ts's own note)
   }

@@ -1,5 +1,5 @@
 import type { IdSource } from '../ids/id-source.js';
-import type { ElementId, EntityId, FolderId, StyleId } from '../ids/ids.js';
+import type { BeatId, ElementId, EntityId, FolderId, StyleId } from '../ids/ids.js';
 import type { EntityJSON } from '../schema/entities.js';
 import type {
   AltJSON, ElementMeta, ElementNumbering, NoteJSON, NoteSeverity, NoteSource, NoteStatus, OmitRecord, TagCategoryJSON, TagJSON, TrackChangeRecord,
@@ -61,7 +61,7 @@ export type ModelChange =
   | { kind: 'tags'; ids: string[] }
   | { kind: 'notes'; ids: string[] }
   | { kind: 'revisions'; what: RevisionsChangeKind } | { kind: 'trackChanges' } | { kind: 'production'; what: ProductionChangeKind }
-  | { kind: 'folders' } | { kind: 'beats'; ids: string[] } | { kind: 'shots'; ids: string[] }
+  | { kind: 'folders' } | { kind: 'beats'; ids: string[] } | { kind: 'beatLinks'; ids: string[] } | { kind: 'shots'; ids: string[] }
   | { kind: 'smartType' } | { kind: 'settings'; what: SettingsChangeKind } | { kind: 'bin' } | { kind: 'bookmarks' } | { kind: 'macros' }
   | { kind: 'writers'; ids: string[] };
 
@@ -95,6 +95,8 @@ export interface SceneView {
   readonly characterIds: readonly EntityId[];
   readonly omitted: boolean;
   readonly storyDay: string;
+  /** The beat this scene is assigned to (one beat per scene), or `null` when unassigned. */
+  readonly beatId: BeatId | null;
   readonly versions: readonly { id: string; name: string; createdAt: number }[];
   /** Round-trips `scene.estimatedSeconds` (spec 01 §5.6); `null` when unset, in which case
    *  spec 02 §27.2's `runningTime` derives it from pages or words instead. */

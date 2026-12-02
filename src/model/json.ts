@@ -52,6 +52,7 @@ function readScene(scene: YMap): SceneJSON {
     synopsis: text(scene, 'synopsis'), color: (scene.get('color') as string | null) ?? null, title: (scene.get('title') as string) ?? '',
     locationId: (scene.get('locationId') as never) ?? null, storyDay: (scene.get('storyDay') as string) ?? '', arcBeats: arcBeats as never,
     storylineIds: keysOf(scene.get('storylineIds') as YMap) as never, omit: (scene.get('omit') as never) ?? null,
+    beatId: (scene.get('beatId') as never) ?? null,
     versions: versions as never, estimatedSeconds: (scene.get('estimatedSeconds') as number | null) ?? null,
   };
 }
@@ -67,6 +68,7 @@ function writeScene(record: YMap, scene: SceneJSON): void {
   for (const [k, v] of Object.entries(scene.arcBeats)) newText(arc, k, v);
   setKeyMap(m, 'storylineIds', scene.storylineIds);
   m.set('omit', scene.omit);
+  m.set('beatId', scene.beatId);
   const versions = m.set('versions', new Y.Array<YMap>());
   versions.push(scene.versions.map((v) => {
     const vm = new Y.Map<unknown>();
@@ -204,7 +206,7 @@ export function readTextKeyed<T>(m: YMap, textKeys: readonly string[], keyMaps: 
   return out as T;
 }
 
-function writeTextKeyed(parent: YMap, id: string, record: Record<string, unknown>, textKeys: readonly string[], keyMaps: readonly string[], jsonMaps: readonly string[]): YMap {
+export function writeTextKeyed(parent: YMap, id: string, record: Record<string, unknown>, textKeys: readonly string[], keyMaps: readonly string[], jsonMaps: readonly string[]): YMap {
   const m = parent.set(id, new Y.Map<unknown>());
   for (const [k, v] of Object.entries(record)) {
     if (v === undefined) continue;

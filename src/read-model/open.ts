@@ -9,7 +9,7 @@ import { validateDocument } from '../model/validate/index.js';
 import { orderElements, sortedRecords } from '../model/ymap.js';
 import { readTextJSON, scanText } from '../model/ytext.js';
 import type {
-  AltJSON, BeatJSON, BinItemJSON, BookmarkJSON, DocumentJSON, DocumentMeta, EmbeddedTemplateJSON, NoteJSON, NoteSource, NoteStatus,
+  AltJSON, BeatJSON, BeatLinkJSON, BinItemJSON, BookmarkJSON, DocumentJSON, DocumentMeta, EmbeddedTemplateJSON, NoteJSON, NoteSource, NoteStatus,
   ProductionJSON, RevisionsJSON, SettingsJSON, ShotJSON, TrackChangesJSON, WriterJSON,
 } from '../schema/document.js';
 import type { EntityJSON } from '../schema/entities.js';
@@ -107,6 +107,7 @@ export interface DocumentModel {
   productionState(): ProductionJSON;
   shots(sceneId?: ElementId): readonly ShotJSON[];
   beats(filter?: { board?: boolean; plotColumnId?: string; laneId?: string }): readonly BeatJSON[];
+  beatLinks(): readonly BeatLinkJSON[];
   bin(): readonly BinItemJSON[];
   bookmarks(): readonly BookmarkJSON[];
   macros(): readonly MacroRecord[];
@@ -324,6 +325,7 @@ export function openDocument(doc: Y.Doc, deps: ModelDeps, options: OpenDocumentO
     production: (ids) => ({ kind: 'production', what: classifyProduction(ids) }),
     folders: () => ({ kind: 'folders' }),
     beats: (ids) => ({ kind: 'beats', ids }),
+    beatLinks: (ids) => ({ kind: 'beatLinks', ids }),
     shots: (ids) => ({ kind: 'shots', ids }),
     smartType: () => ({ kind: 'smartType' }),
     bin: () => ({ kind: 'bin' }),
@@ -1026,6 +1028,7 @@ export function openDocument(doc: Y.Doc, deps: ModelDeps, options: OpenDocumentO
       const all = cached('beats', () => readCollection(doc, 'beats', (m) => readTextKeyed<BeatJSON>(m, ['title', 'body'], ['storylineIds'])));
       return all.filter((b) => (filter.board === undefined || (b.board !== null) === filter.board) && (!filter.plotColumnId || b.plot?.columnId === filter.plotColumnId) && (!filter.laneId || b.lane?.laneId === filter.laneId));
     },
+    beatLinks: () => cached('beatLinks', () => readCollection(doc, 'beatLinks', (m) => m.toJSON() as BeatLinkJSON)),
     bin: () => cached('bin', () => readCollection(doc, 'bin', (m) => m.toJSON() as BinItemJSON)),
     bookmarks: () => cached('bookmarks', () => readCollection(doc, 'bookmarks', (m) => m.toJSON() as BookmarkJSON)),
     macros: () => cached('macros', () => readCollection(doc, 'macros', (m) => m.toJSON() as MacroRecord)),

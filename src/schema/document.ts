@@ -60,6 +60,8 @@ const SceneJSONBase = z.object({
   storyDay: z.string(),
   arcBeats: z.record(idSchema('ent'), TextJSON),
   storylineIds: z.array(idSchema('stl')),
+  /** The single beat this scene is assigned to (spec: one beat per scene, many scenes per beat); null = unassigned. */
+  beatId: idSchema('beat').nullable(),
   omit: OmitRecord.nullable(),
   estimatedSeconds: z.number().nullable(),
 });
@@ -219,7 +221,7 @@ export const ProductionJSON = z.object({
 export type ProductionJSON = z.infer<typeof ProductionJSON>;
 
 export const BeatJSON = z.object({
-  id: idSchema('beat'), title: TextJSON, body: TextJSON, color: HexColor.nullable(), imageAssetId: idSchema('asset').nullable(),
+  id: idSchema('beat'), pos: Pos, title: TextJSON, body: TextJSON, color: HexColor.nullable(), imageAssetId: idSchema('asset').nullable(),
   board: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number(), z: z.number() }).nullable(), boneyard: z.boolean(),
   plot: z.object({ columnId: idSchema('col'), pos: Pos }).nullable(), storylineIds: z.array(idSchema('stl')),
   arc: z.record(idSchema('stl'), z.number().int().min(-5).max(5)),

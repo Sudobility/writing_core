@@ -185,6 +185,7 @@ export const PAGE_SETUP_COMMANDS: CommandSpec<never>[] = [
       m.set('arcBeats', new Y.Map<unknown>());
       m.set('storylineIds', new Y.Map<unknown>());
       m.set('omit', null);
+      m.set('beatId', null);
       m.set('versions', new Y.Array<unknown>());
       m.set('estimatedSeconds', null);
     }

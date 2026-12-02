@@ -25,7 +25,7 @@ export function minimalDocumentJSON(): DocumentJSON {
     elements: [
       {
         id: FIXTURE_HEADING_ID, style: 'st_scene_heading' as never, text: textJSONFromPlain('INT. DINER - NIGHT'), meta,
-        scene: { synopsis: emptyTextJSON(), color: null, title: '', locationId: null, storyDay: '', arcBeats: {}, storylineIds: [], omit: null, versions: [], estimatedSeconds: null },
+        scene: { synopsis: emptyTextJSON(), color: null, title: '', locationId: null, storyDay: '', arcBeats: {}, storylineIds: [], omit: null, beatId: null, versions: [], estimatedSeconds: null },
       },
       {
         id: FIXTURE_ACTION_ID, style: 'st_action' as never, meta,

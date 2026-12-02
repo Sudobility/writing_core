@@ -77,6 +77,8 @@ const I10: Invariant = {
         if (loc != null && !exists('entities', loc)) push(`scene ${id} locationId dangles`, id, () => scene.set('locationId', null));
         const lines = scene.get('storylineIds');
         if (lines instanceof Y.Map) for (const k of [...lines.keys()]) if (!exists('storylines', k)) push(`scene ${id} storyline ${k} dangles`, id, () => lines.delete(k));
+        const beatId = scene.get('beatId');
+        if (beatId != null && !exists('beats', beatId)) push(`scene ${id} beatId dangles`, id, () => scene.set('beatId', null));
       }
     }
     const misc = records(doc.getMap('tagCategories')).find(([, c]) => c.get('key') === 'miscellaneous')?.[0] ?? null;

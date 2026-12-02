@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import type { ElementId, EntityId, FolderId } from '../ids/ids.js';
+import type { BeatId, ElementId, EntityId, FolderId } from '../ids/ids.js';
 import { comparePositions } from '../model/positions.js';
 import { readTextJSON } from '../model/ytext.js';
 import { SCENE_BOUNDARY_ROLES, SCENE_ROLES, SPEAKER_ROLES, SPEECH_MEMBER_ROLES } from '../schema/vocab.js';
@@ -69,6 +69,7 @@ export function computeScenes(input: StructureInput): SceneView[] {
       characterIds: Object.freeze([...characterIds]),
       omitted,
       storyDay: (scene?.get('storyDay') as string | undefined) ?? '',
+      beatId: (scene?.get('beatId') as BeatId | null | undefined) ?? null,
       estimatedSeconds: (scene?.get('estimatedSeconds') as number | null | undefined) ?? null,
       versions: Object.freeze(versions instanceof Y.Array ? versions.toArray().map((v) => {
         const m = v as Y.Map<unknown>;

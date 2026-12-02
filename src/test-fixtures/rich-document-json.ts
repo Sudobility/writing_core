@@ -175,6 +175,7 @@ export function richDocumentJSON(): DocumentJSON {
       },
       storylineIds: [RICH_STL1_ID, RICH_STL2_ID],
       omit: null,
+      beatId: RICH_BEAT1_ID,
       versions: [
         { id: RICH_SV1_ID, name: 'Draft 1', createdBy: 'uid-1', createdAt: 1, content: [nestedElement(SV1_CONTENT_ID, 'Alt scene content 1.')] },
         { id: RICH_SV2_ID, name: 'Draft 2', createdBy: 'uid-1', createdAt: 2, content: [nestedElement(SV2_CONTENT_ID, 'Alt scene content 2.')] },
@@ -301,13 +302,13 @@ export function richDocumentJSON(): DocumentJSON {
     },
     beats: sortedRecords([
       {
-        id: RICH_BEAT1_ID, title: textJSONFromPlain('Setup'), body: textJSONFromPlain('Maya arrives.'), color: null, imageAssetId: null,
+        id: RICH_BEAT1_ID, pos: 'a0', title: textJSONFromPlain('Setup'), body: textJSONFromPlain('Maya arrives.'), color: null, imageAssetId: null,
         board: null, boneyard: false, plot: { columnId: RICH_COL1_ID, pos: colPos1 }, storylineIds: [RICH_STL1_ID],
         arc: { [RICH_STL1_ID]: 2 }, lane: { laneId: RICH_LANE1_ID, pos: lanePos1, pageBudget: null }, anchor: { elementId: RICH_HEADING_ID },
         createdBy: 'uid-1', createdAt: 1,
       },
       {
-        id: RICH_BEAT2_ID, title: textJSONFromPlain('Turn'), body: textJSONFromPlain('Sam interrupts.'), color: '#654321', imageAssetId: null,
+        id: RICH_BEAT2_ID, pos: 'a1', title: textJSONFromPlain('Turn'), body: textJSONFromPlain('Sam interrupts.'), color: '#654321', imageAssetId: null,
         board: { x: 0, y: 0, w: 10, h: 10, z: 1 }, boneyard: true, plot: { columnId: RICH_COL2_ID, pos: colPos2 }, storylineIds: [RICH_STL2_ID],
         arc: { [RICH_STL2_ID]: -1 }, lane: { laneId: RICH_LANE2_ID, pos: lanePos2, pageBudget: 5 }, anchor: { elementId: RICH_ACTION_ID },
         createdBy: 'uid-1', createdAt: 2,

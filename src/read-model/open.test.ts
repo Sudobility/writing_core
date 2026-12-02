@@ -525,6 +525,24 @@ describe('Task 16: layout read-model punch list', () => {
     expect(batches.at(-1)!.changes).toContainEqual({ kind: 'writers', ids: ['u1'] });
   });
 
+  it('emits a `beatLinks` ModelChange and invalidates the cache when a beat link is added or removed (regression: the board did not update live)', () => {
+    const { doc } = setup();
+    const model = openDocument(doc, deps);
+    expect(model.beatLinks()).toEqual([]); // first read seeds the `beatLinks` cache while empty
+    const batches: ModelChangeBatch[] = [];
+    model.subscribe((b) => batches.push(b));
+
+    const beatLinks = doc.getMap<unknown>('beatLinks');
+    setJSONMap(beatLinks, 'lnk_1', { id: 'lnk_1', from: 'beat_a', to: 'beat_b', label: '', style: 'arrow', color: null });
+    expect(model.beatLinks()).toHaveLength(1); // cache was invalidated, not stale
+    expect(model.beatLinks()[0]!.from).toBe('beat_a');
+    expect(batches.at(-1)!.changes).toContainEqual({ kind: 'beatLinks', ids: ['lnk_1'] });
+
+    beatLinks.delete('lnk_1');
+    expect(model.beatLinks()).toEqual([]);
+    expect(batches.at(-1)!.changes).toContainEqual({ kind: 'beatLinks', ids: ['lnk_1'] });
+  });
+
   it('resolves a title-page element via resolveStyle instead of throwing, and bumps its own text/attrs counters (title-page elements are outside the body order index)', () => {
     const { doc } = setup();
     const model = openDocument(doc, deps);
