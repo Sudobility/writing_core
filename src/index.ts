@@ -61,6 +61,11 @@ export * from './schema/text.js';
 export * from './schema/entities.js';
 export * from './schema/document.js';
 
+// ─── Host (the editor-host interface over the document model) ────────────────
+export type {
+  ScriptEditorHost, HostExecuteOptions, RemoteCursorInfo, EditorCursor, PlainPos, Unsubscribe,
+} from './host.js';
+
 // ─── Template ───────────────────────────────────────────────────────────────
 // (styleChain, the style-inheritance walk resolveStyle is built on, is in ./internal.js)
 export { type ResolvedStyle, ROOT_REQUIRED_KEYS, FONT_KEYS, FLOW_KEYS, ROLE_DEFAULT_SPLIT, resolveStyle } from './template/resolve.js';
