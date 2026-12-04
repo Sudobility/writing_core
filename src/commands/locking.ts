@@ -5,7 +5,10 @@
 import * as Y from 'yjs';
 import { z } from 'zod/v4';
 import { type ElementId, type StyleId, newId } from '../ids/ids.js';
-import { layoutDocument } from '../layout/layout-document.js';
+// NOT a direct `import { layoutDocument }`: that statically pulls the layout engine + ~10 MB of font tables into
+// `registerBuiltinCommands`, and thus into every consumer that registers commands. `page.lock` reaches the engine
+// through this runtime hook instead (the engine self-registers when lazily loaded); see layout/engine-hook.ts.
+import { isLayoutEngineReady, runLayout } from '../layout/engine-hook.js';
 import { encodeRelativePosition } from '../model/portable-pos.js';
 import { childMap } from '../model/ymap.js';
 import { assignNumbers } from '../numbering/assign.js';
@@ -91,7 +94,10 @@ export const LOCKING_COMMANDS: CommandSpec<never>[] = [
 
   // Lock Pages: one record per page that has none yet (first run: every page; later runs: the A pages).
   defineCommand('page.lock', z.object({}), (ctx): CommandResult => {
-    const layout = layoutDocument(ctx.model);
+    // The engine is loaded lazily (editor / Pages view). If a caller somehow runs page.lock before it is ready,
+    // fail cleanly rather than throwing — the same shape the command already returns when there is nothing to lock.
+    if (!isLayoutEngineReady()) return { ok: false, reason: 'notApplicable', detail: { why: 'layoutEngineNotReady' } };
+    const layout = runLayout(ctx.model);
     const start = ctx.model.template().pageNumbering.start;
     const els = bodyElements(ctx.doc);
     const records: { label: NumberLabel; elementId: ElementId; mid: boolean }[] = [];

@@ -43,6 +43,7 @@
  * renders inline as ` // ` + its text, a non-editable generated suffix); defaults to `'active'`.
  */
 import type { ElementId } from '../ids/ids.js';
+import { provideLayoutEngine } from './engine-hook.js';
 import { createFontRegistry } from '../fonts/registry.js';
 import { assignNumbers } from '../numbering/assign.js';
 import type { DocumentModel } from '../read-model/open.js';
@@ -436,3 +437,7 @@ export function layoutDocument(model: DocumentModel, templateIn?: EmbeddedTempla
   rawFilledPagesOf.set(result, allFilled);
   return result;
 }
+
+// Register with the runtime hook so synchronous commands (page.lock) can run a layout without statically importing
+// this module — importing the engine (hence loading this file) is what wires it up. See layout/engine-hook.ts.
+provideLayoutEngine(layoutDocument);

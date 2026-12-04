@@ -141,7 +141,10 @@ export {
 } from './layout/columns.js';
 export { panelHeadings, pageContdLine, type PanelText } from './layout/panels.js';
 export { dualGeometry, dualSideBox, layoutDual, splitDual, dualMinHead, type DualLayout, type DualSplitChoice, type DualCategory } from './layout/dual.js';
-export { layoutDocument, getRawFilledPages, type LayoutDocumentOptions, type DocLayout, type DocPage, type DocLine, type DocDecoration } from './layout/layout-document.js';
+// `layoutDocument`/`getRawFilledPages` (VALUES) moved to the "@sudobility/writing_core/engine" subpath — running a
+// layout pulls the ~10 MB font tables, and re-exporting the engine here forced them into every root-barrel
+// consumer. The layout *types* stay here (erased at build time, so free to the initial bundle).
+export { type LayoutDocumentOptions, type DocLayout, type DocPage, type DocLine, type DocDecoration } from './layout/layout-document.js';
 export {
   sceneEighths, distributeEighths, formatEighths, runningTime, formatRunningTime,
   type SceneEighths, type SceneRunningTime, type RunningTime,
@@ -161,7 +164,8 @@ export { contextPass, type ElementContext, type SpeakerKey, type ContextPassResu
 
 // ─── Text (shaping) ─────────────────────────────────────────────────────────
 export { nullShaper } from './text/shaper.js';
-export { HARFBUZZ_CORE_VERSION, createHarfBuzzShaper, type HarfBuzzDeps, type HbModule } from './text/harfbuzz.js';
+// `createHarfBuzzShaper` (and its version/types) moved to the "@sudobility/writing_core/engine" subpath: harfbuzz
+// loads the ~10 MB `FACES` registry, and re-exporting it here forced that payload into every root-barrel consumer.
 
 // ─── Text (segmentation — UCD tables, UAX #29 grapheme clusters, UAX #14 line breaking) ──
 export {
@@ -184,10 +188,10 @@ export { TAB_STOP_EMU, tabAdvance, specialCharWidth, embedWidth, type TabStops, 
 // ─── Fonts ──────────────────────────────────────────────────────────────────
 // (`FaceId`/`FontFaceMetrics` are already exported above from `./layout/types.js`; this
 // module implements them rather than redeclaring them, so they are not re-exported here.)
-export {
-  FWM_MAGIC, FWM_FORMAT_VERSION, encodeFwm, decodeFwm, advanceTableFor,
-  type FwmInput, type FwmRange, type AdvanceTable,
-} from './fonts/fwm.js';
-export { FONT_ALIASES, aliasFor } from './fonts/aliases.js';
-export { createFontRegistry, type FontRegistryHandle, type CreateFontRegistryOptions } from './fonts/registry.js';
-export { fallbackChain, tofuFace, scriptOf, cjkRegion, type FallbackScript } from './fonts/fallback.js';
+// The font-engine API (`createFontRegistry`, `fallbackChain`, `advanceTableFor`, the FWM codec, …) is NOT
+// re-exported from this root barrel: those modules drag in ~10 MB of generated font-metric / face-registry
+// tables, and re-exporting them here forced every consumer of the root (e.g. the document model) to bundle the
+// tables eagerly — Rollup cannot tree-shake named re-exports out of a barrel this large. They now live behind the
+// `@sudobility/writing_core/engine` subpath (see ./engine.ts); the layout engine reaches them via relative
+// imports, so the tables stay in the engine's lazy chunk. Import from "@sudobility/writing_core/engine" if you
+// need the font registry directly.

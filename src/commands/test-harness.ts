@@ -10,6 +10,13 @@ import { screenplayStandard } from '../templates/builtin/screenplay-standard.js'
 import { registerBuiltinCommands } from './builtin.js';
 import { executeCommand } from './execute.js';
 import { type OriginKind, createSessionOrigins } from './origin.js';
+// The layout engine is loaded lazily (see ../layout/engine-hook.ts): the command registry does NOT
+// statically import it, so `page.lock` degrades to `layoutEngineNotReady` until a consumer loads the
+// engine — in a real session the editor does, at runtime. The command test suite exercises page.lock
+// (batch-equivalence, undo-property), so load the engine here, once, for its self-registration side
+// effect (layout-document.ts calls provideLayoutEngine on load). This gives the harness the same
+// fully-loaded engine a real session has; it is a no-op payload in Node, where bundle size is moot.
+import '../engine.js';
 
 export const TEST_ACTOR = { userId: 'u1', displayName: 'Writer', color: '#224466', kind: 'human' as const };
 
